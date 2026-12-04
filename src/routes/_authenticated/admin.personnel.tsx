@@ -1,0 +1,23 @@
+import {createFileRoute,Navigate} from '@tanstack/react-router';
+import {useQuery,useMutation,useQueryClient} from '@tanstack/react-query';
+import {useState} from 'react';
+import {toast} from 'sonner';
+import {ShieldCheck,UserRound} from 'lucide-react';
+import {supabase} from '@/integrations/supabase/client';
+import {Button} from '@/components/ui/button';
+import {Input} from '@/components/ui/input';
+import {PageHeader,Field,NativeSelect,Empty} from '@/components/acc/ui';
+import {useMe,useEstablishments,errorMessage,type Role} from '@/lib/acc-data';
+import {ROLE_LABELS,CITY_LABELS} from '@/lib/money';
+export const Route=createFileRoute('/_authenticated/admin/personnel')({component:Staff});
+function Staff(){
+ const {data:me}=useMe();const {data:est=[]}=useEstablishments(); const qc=useQueryClient();const [search,setSearch]=useState('');
+ const {data:staff=[],isLoading}=useQuery({queryKey:['staff'],enabled:!!me?.isOwner,queryFn:async()=>{const [p,r,c,u]=await Promise.all([supabase.from('profiles').select('*').order('created_at'),supabase.from('user_roles').select('*'),supabase.from('user_cities').select('*'),supabase.from('user_establishments').select('*')]);if(p.error||r.error||c.error||u.error)throw p.error??r.error??c.error??u.error;return (p.data??[]).map(person=>({...person,role:r.data?.find(x=>x.user_id===person.id)?.role??'',city:c.data?.find(x=>x.user_id===person.id)?.city??'',estId:u.data?.find(x=>x.user_id===person.id)?.establishment_id??''}))}});
+ const [selected,setSelected]=useState('');const [role,setRole]=useState('accountant');const [city,setCity]=useState('dakar');const [estId,setEstId]=useState('');
+ const m=useMutation({mutationFn:async()=>{const {error}=await supabase.rpc('set_staff_access',{p_user:selected,p_role:(role||null) as Role,p_cities:role==='accountant'?[city as 'dakar'|'saly']:[],p_establishments:role==='cashier'||role==='driver'?[estId]:[]});if(error)throw error},onSuccess:()=>{toast.success('Accès mis à jour');setSelected('');qc.invalidateQueries({queryKey:['staff']})},onError:e=>toast.error(errorMessage(e))});
+ if(me&&!me.isOwner)return <Navigate to="/admin"/>;
+ return <div><PageHeader title="Personnel et accès" subtitle="Les nouveaux comptes attendent votre autorisation avant d’accéder aux établissements."/><Input aria-label="Rechercher une personne" placeholder="Nom ou e-mail…" value={search} onChange={e=>setSearch(e.target.value)} className="mb-5 max-w-md"/>
+ {isLoading?<p>Chargement…</p>:!staff.length?<Empty>Aucun membre du personnel.</Empty>:<div className="divide-y divide-border">{staff.filter(p=>`${p.full_name} ${p.email}`.toLowerCase().includes(search.toLowerCase())).map(p=><div key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div className="flex min-w-0 items-center gap-3"><UserRound className="size-5 shrink-0 text-muted-foreground"/><div className="min-w-0"><div className="font-semibold">{p.full_name||'Membre du personnel'}</div><div className="break-all text-xs text-muted-foreground">{p.email}</div><div className="mt-1 text-xs text-primary">{ROLE_LABELS[p.role]??'Accès en attente'}{p.city?` · ${CITY_LABELS[p.city]}`:''}{p.estId?` · ${est.find(e=>e.id===p.estId)?.name??''}`:''}</div></div></div>{p.id!==me?.userId&&<Button variant="outline" size="sm" onClick={()=>{setSelected(p.id);setRole(p.role||'accountant');setCity(p.city||'dakar');setEstId(p.estId)}}><ShieldCheck/>Modifier les accès</Button>}</div>)}</div>}
+ {selected&&<form onSubmit={e=>{e.preventDefault();m.mutate()}} className="mt-6 grid max-w-xl gap-4 border-t border-border pt-6"><h2 className="font-semibold">Droits de {staff.find(p=>p.id===selected)?.full_name||staff.find(p=>p.id===selected)?.email}</h2><Field label="Rôle"><NativeSelect value={role} onChange={e=>setRole(e.target.value)}><option value="">Aucun accès</option>{Object.entries(ROLE_LABELS).map(([k,v])=><option key={k} value={k}>{v}</option>)}</NativeSelect></Field>{role==='accountant'&&<Field label="Ville autorisée"><NativeSelect value={city} onChange={e=>setCity(e.target.value)}><option value="dakar">Dakar</option><option value="saly">Saly / Mbour</option></NativeSelect></Field>}{(role==='cashier'||role==='driver')&&<Field label="Établissement"><NativeSelect required value={estId} onChange={e=>setEstId(e.target.value)}><option value="">Choisir…</option>{est.map(e=><option key={e.id} value={e.id}>{e.name}</option>)}</NativeSelect></Field>}<div className="flex gap-2"><Button type="submit" disabled={m.isPending}>Enregistrer les droits</Button><Button variant="ghost" onClick={()=>setSelected('')}>Annuler</Button></div></form>}
+ </div>;
+}

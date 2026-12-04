@@ -275,6 +275,25 @@ export type Database = {
         }
         Relationships: []
       }
+      owner_designation: {
+        Row: {
+          email: string
+          id: number
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          email: string
+          id: number
+          user_id?: string | null
+        }
+        Update: {
+          email?: string
+          id?: number
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -523,6 +542,15 @@ export type Database = {
       }
       set_opening_balance: {
         Args: { p_account: string; p_amount: number }
+        Returns: undefined
+      }
+      set_staff_access: {
+        Args: {
+          p_cities: Database["public"]["Enums"]["city"][]
+          p_establishments: string[]
+          p_role: Database["public"]["Enums"]["app_role"]
+          p_user: string
+        }
         Returns: undefined
       }
       vat_split: {

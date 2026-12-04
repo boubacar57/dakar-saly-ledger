@@ -14,7 +14,16 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as AuthenticatedAdminActiviteRouteImport } from './routes/_authenticated/admin.activite'
+import { Route as AuthenticatedAdminComptesRouteImport } from './routes/_authenticated/admin.comptes'
+import { Route as AuthenticatedAdminDepensesRouteImport } from './routes/_authenticated/admin.depenses'
 import { Route as AuthenticatedAdminEncaissementsRouteImport } from './routes/_authenticated/admin.encaissements'
+import { Route as AuthenticatedAdminEntreesRouteImport } from './routes/_authenticated/admin.entrees'
+import { Route as AuthenticatedAdminJournalRouteImport } from './routes/_authenticated/admin.journal'
+import { Route as AuthenticatedAdminParametresRouteImport } from './routes/_authenticated/admin.parametres'
+import { Route as AuthenticatedAdminPersonnelRouteImport } from './routes/_authenticated/admin.personnel'
+import { Route as AuthenticatedAdminRapportsRouteImport } from './routes/_authenticated/admin.rapports'
+import { Route as AuthenticatedAdminTvaRouteImport } from './routes/_authenticated/admin.tva'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,24 +49,95 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminActiviteRoute =
+  AuthenticatedAdminActiviteRouteImport.update({
+    id: '/activite',
+    path: '/activite',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminComptesRoute =
+  AuthenticatedAdminComptesRouteImport.update({
+    id: '/comptes',
+    path: '/comptes',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminDepensesRoute =
+  AuthenticatedAdminDepensesRouteImport.update({
+    id: '/depenses',
+    path: '/depenses',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminEncaissementsRoute =
   AuthenticatedAdminEncaissementsRouteImport.update({
     id: '/encaissements',
     path: '/encaissements',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminEntreesRoute =
+  AuthenticatedAdminEntreesRouteImport.update({
+    id: '/entrees',
+    path: '/entrees',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminJournalRoute =
+  AuthenticatedAdminJournalRouteImport.update({
+    id: '/journal',
+    path: '/journal',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminParametresRoute =
+  AuthenticatedAdminParametresRouteImport.update({
+    id: '/parametres',
+    path: '/parametres',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminPersonnelRoute =
+  AuthenticatedAdminPersonnelRouteImport.update({
+    id: '/personnel',
+    path: '/personnel',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminRapportsRoute =
+  AuthenticatedAdminRapportsRouteImport.update({
+    id: '/rapports',
+    path: '/rapports',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminTvaRoute = AuthenticatedAdminTvaRouteImport.update({
+  id: '/tva',
+  path: '/tva',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/admin/activite': typeof AuthenticatedAdminActiviteRoute
+  '/admin/comptes': typeof AuthenticatedAdminComptesRoute
+  '/admin/depenses': typeof AuthenticatedAdminDepensesRoute
   '/admin/encaissements': typeof AuthenticatedAdminEncaissementsRoute
+  '/admin/entrees': typeof AuthenticatedAdminEntreesRoute
+  '/admin/journal': typeof AuthenticatedAdminJournalRoute
+  '/admin/parametres': typeof AuthenticatedAdminParametresRoute
+  '/admin/personnel': typeof AuthenticatedAdminPersonnelRoute
+  '/admin/rapports': typeof AuthenticatedAdminRapportsRoute
+  '/admin/tva': typeof AuthenticatedAdminTvaRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/admin/activite': typeof AuthenticatedAdminActiviteRoute
+  '/admin/comptes': typeof AuthenticatedAdminComptesRoute
+  '/admin/depenses': typeof AuthenticatedAdminDepensesRoute
   '/admin/encaissements': typeof AuthenticatedAdminEncaissementsRoute
+  '/admin/entrees': typeof AuthenticatedAdminEntreesRoute
+  '/admin/journal': typeof AuthenticatedAdminJournalRoute
+  '/admin/parametres': typeof AuthenticatedAdminParametresRoute
+  '/admin/personnel': typeof AuthenticatedAdminPersonnelRoute
+  '/admin/rapports': typeof AuthenticatedAdminRapportsRoute
+  '/admin/tva': typeof AuthenticatedAdminTvaRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesById {
@@ -66,21 +146,66 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/_authenticated/admin/activite': typeof AuthenticatedAdminActiviteRoute
+  '/_authenticated/admin/comptes': typeof AuthenticatedAdminComptesRoute
+  '/_authenticated/admin/depenses': typeof AuthenticatedAdminDepensesRoute
   '/_authenticated/admin/encaissements': typeof AuthenticatedAdminEncaissementsRoute
+  '/_authenticated/admin/entrees': typeof AuthenticatedAdminEntreesRoute
+  '/_authenticated/admin/journal': typeof AuthenticatedAdminJournalRoute
+  '/_authenticated/admin/parametres': typeof AuthenticatedAdminParametresRoute
+  '/_authenticated/admin/personnel': typeof AuthenticatedAdminPersonnelRoute
+  '/_authenticated/admin/rapports': typeof AuthenticatedAdminRapportsRoute
+  '/_authenticated/admin/tva': typeof AuthenticatedAdminTvaRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/admin' | '/admin/encaissements' | '/admin/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/admin'
+    | '/admin/activite'
+    | '/admin/comptes'
+    | '/admin/depenses'
+    | '/admin/encaissements'
+    | '/admin/entrees'
+    | '/admin/journal'
+    | '/admin/parametres'
+    | '/admin/personnel'
+    | '/admin/rapports'
+    | '/admin/tva'
+    | '/admin/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/admin/encaissements' | '/admin'
+  to:
+    | '/'
+    | '/auth'
+    | '/admin/activite'
+    | '/admin/comptes'
+    | '/admin/depenses'
+    | '/admin/encaissements'
+    | '/admin/entrees'
+    | '/admin/journal'
+    | '/admin/parametres'
+    | '/admin/personnel'
+    | '/admin/rapports'
+    | '/admin/tva'
+    | '/admin'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/admin'
+    | '/_authenticated/admin/activite'
+    | '/_authenticated/admin/comptes'
+    | '/_authenticated/admin/depenses'
     | '/_authenticated/admin/encaissements'
+    | '/_authenticated/admin/entrees'
+    | '/_authenticated/admin/journal'
+    | '/_authenticated/admin/parametres'
+    | '/_authenticated/admin/personnel'
+    | '/_authenticated/admin/rapports'
+    | '/_authenticated/admin/tva'
     | '/_authenticated/admin/'
   fileRoutesById: FileRoutesById
 }
@@ -127,6 +252,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/activite': {
+      id: '/_authenticated/admin/activite'
+      path: '/activite'
+      fullPath: '/admin/activite'
+      preLoaderRoute: typeof AuthenticatedAdminActiviteRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/comptes': {
+      id: '/_authenticated/admin/comptes'
+      path: '/comptes'
+      fullPath: '/admin/comptes'
+      preLoaderRoute: typeof AuthenticatedAdminComptesRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/depenses': {
+      id: '/_authenticated/admin/depenses'
+      path: '/depenses'
+      fullPath: '/admin/depenses'
+      preLoaderRoute: typeof AuthenticatedAdminDepensesRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/encaissements': {
       id: '/_authenticated/admin/encaissements'
       path: '/encaissements'
@@ -134,16 +280,76 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminEncaissementsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/entrees': {
+      id: '/_authenticated/admin/entrees'
+      path: '/entrees'
+      fullPath: '/admin/entrees'
+      preLoaderRoute: typeof AuthenticatedAdminEntreesRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/journal': {
+      id: '/_authenticated/admin/journal'
+      path: '/journal'
+      fullPath: '/admin/journal'
+      preLoaderRoute: typeof AuthenticatedAdminJournalRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/parametres': {
+      id: '/_authenticated/admin/parametres'
+      path: '/parametres'
+      fullPath: '/admin/parametres'
+      preLoaderRoute: typeof AuthenticatedAdminParametresRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/personnel': {
+      id: '/_authenticated/admin/personnel'
+      path: '/personnel'
+      fullPath: '/admin/personnel'
+      preLoaderRoute: typeof AuthenticatedAdminPersonnelRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/rapports': {
+      id: '/_authenticated/admin/rapports'
+      path: '/rapports'
+      fullPath: '/admin/rapports'
+      preLoaderRoute: typeof AuthenticatedAdminRapportsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/tva': {
+      id: '/_authenticated/admin/tva'
+      path: '/tva'
+      fullPath: '/admin/tva'
+      preLoaderRoute: typeof AuthenticatedAdminTvaRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
   }
 }
 
 interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminActiviteRoute: typeof AuthenticatedAdminActiviteRoute
+  AuthenticatedAdminComptesRoute: typeof AuthenticatedAdminComptesRoute
+  AuthenticatedAdminDepensesRoute: typeof AuthenticatedAdminDepensesRoute
   AuthenticatedAdminEncaissementsRoute: typeof AuthenticatedAdminEncaissementsRoute
+  AuthenticatedAdminEntreesRoute: typeof AuthenticatedAdminEntreesRoute
+  AuthenticatedAdminJournalRoute: typeof AuthenticatedAdminJournalRoute
+  AuthenticatedAdminParametresRoute: typeof AuthenticatedAdminParametresRoute
+  AuthenticatedAdminPersonnelRoute: typeof AuthenticatedAdminPersonnelRoute
+  AuthenticatedAdminRapportsRoute: typeof AuthenticatedAdminRapportsRoute
+  AuthenticatedAdminTvaRoute: typeof AuthenticatedAdminTvaRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminActiviteRoute: AuthenticatedAdminActiviteRoute,
+  AuthenticatedAdminComptesRoute: AuthenticatedAdminComptesRoute,
+  AuthenticatedAdminDepensesRoute: AuthenticatedAdminDepensesRoute,
   AuthenticatedAdminEncaissementsRoute: AuthenticatedAdminEncaissementsRoute,
+  AuthenticatedAdminEntreesRoute: AuthenticatedAdminEntreesRoute,
+  AuthenticatedAdminJournalRoute: AuthenticatedAdminJournalRoute,
+  AuthenticatedAdminParametresRoute: AuthenticatedAdminParametresRoute,
+  AuthenticatedAdminPersonnelRoute: AuthenticatedAdminPersonnelRoute,
+  AuthenticatedAdminRapportsRoute: AuthenticatedAdminRapportsRoute,
+  AuthenticatedAdminTvaRoute: AuthenticatedAdminTvaRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
 }
 

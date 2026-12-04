@@ -101,7 +101,7 @@ export type EntryFilter = {
 /** All entries in a period, fetched in pages of 1000 (RLS keeps them inside the user's scope). */
 export async function fetchAllEntries(f: EntryFilter): Promise<Entry[]> {
   const out: Entry[] = [];
-  for (let page = 0; page < 50; page++) {
+  for (let page = 0; ; page++) {
     let q = supabase.from("entries").select("*").order("seq", { ascending: false });
     if (f.from) q = q.gte("entry_date", f.from);
     if (f.to) q = q.lte("entry_date", f.to);

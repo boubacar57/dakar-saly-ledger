@@ -4,3 +4,5 @@
 - [ ] Verify signed-in accounting and staff flows, cross-city isolation, exports and mobile layout.
 - [ ] Phase 2: daily close, controlled courier remittance, suppliers/partial debts, recurring drafts, period locking, product margins.
 - [ ] Existing website/order sync awaits source access; do not modify the live website.
+
+- [ ] Enable designated owner after email verification: boubacar.diallo1340@gmail.com.

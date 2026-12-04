@@ -74,11 +74,11 @@ function Collections() {
     onError: (e) => toast.error(errorMessage(e)),
   });
 
-  function submit(e: FormEvent) {
+  function submit(e: FormEvent): void {
     e.preventDefault();
-    if (!est) return toast.error("Choisissez l'établissement");
-    if (!(Number(amount) > 0)) return toast.error("Saisissez un montant");
-    if ((method === "wave" || method === "orange_money") && !ref.trim()) return toast.error("La référence de transaction est obligatoire");
+    if (!est) { toast.error("Choisissez l'établissement"); return; }
+    if (!(Number(amount) > 0)) { toast.error("Saisissez un montant"); return; }
+    if ((method === "wave" || method === "orange_money") && !ref.trim()) { toast.error("La référence de transaction est obligatoire"); return; }
     create.mutate();
   }
 
@@ -105,14 +105,15 @@ function Collections() {
           </Field>
           <div className="grid grid-cols-2 gap-2">
             {(["cash", "wave", "orange_money", "card"] as const).map((m) => (
-              <button
+              <Button
+                variant={method === m ? "default" : "outline"}
                 key={m}
                 type="button"
                 onClick={() => setMethod(m)}
                 className={`h-11 rounded-md border text-sm font-medium ${method === m ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"}`}
               >
                 {METHOD_LABELS[m]}
-              </button>
+              </Button>
             ))}
           </div>
           {mobile && (

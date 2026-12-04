@@ -1,0 +1,7 @@
+import {createFileRoute,Navigate} from '@tanstack/react-router';
+import {useQuery} from '@tanstack/react-query';
+import {supabase} from '@/integrations/supabase/client';
+import {useMe} from '@/lib/acc-data';
+import {PageHeader,Empty} from '@/components/acc/ui';
+export const Route=createFileRoute('/_authenticated/admin/activite')({component:Activity});
+function Activity(){const {data:me}=useMe();const {data:rows=[]}=useQuery({queryKey:['activity'],enabled:!!me?.isOwner,queryFn:async()=>{const {data,error}=await supabase.from('activity_log').select('*').order('created_at',{ascending:false}).limit(100);if(error)throw error;return data}});if(me&&!me.isOwner)return <Navigate to="/admin"/>;return <div><PageHeader title="Journal d’activité"/>{!rows.length?<Empty>Aucune action enregistrée.</Empty>:<div className="divide-y divide-border">{rows.map(r=><div key={r.id} className="py-3"><div className="flex flex-wrap justify-between gap-2 text-sm"><span className="font-medium">{({'create':'Création','reverse':'Annulation','update':'Modification','access':'Accès modifié','remit':'Reversement','pay':'Paiement'} as Record<string,string>)[r.action]??r.action} · {r.entity}</span><time className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleString('fr-FR',{timeZone:'Africa/Dakar'})}</time></div><div className="mt-1 break-all text-xs text-muted-foreground">{r.user_id} · {JSON.stringify(r.details)}</div></div>)}</div>}</div>}

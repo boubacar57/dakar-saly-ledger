@@ -1,4 +1,5 @@
 import type { ReactNode, SelectHTMLAttributes } from "react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { dakarToday, presetRange, type Preset } from "@/lib/money";
 import type { Establishment } from "@/lib/acc-data";
@@ -37,13 +38,13 @@ export function Field({ label, children, hint }: { label: string; children: Reac
   );
 }
 
-export function Stat({ label, value, tone, sub }: { label: string; value: string; tone?: "good" | "bad" | "accent"; sub?: string }) {
+export function Stat({ label, value, tone, sub }: { label: string; value: string; tone?: "good" | "bad" | "accent" | undefined; sub?: string }) {
   return (
     <div className="rounded-lg border border-border bg-card p-4">
       <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</div>
       <div
         className={cn(
-          "mt-2 text-xl font-bold",
+          "mt-2 text-lg font-bold break-words",
           tone === "good" && "text-success",
           tone === "bad" && "text-destructive",
           tone === "accent" && "text-primary",
@@ -106,7 +107,8 @@ export function PeriodFilter({ value, onChange }: { value: Period; onChange: (p:
       <span className="text-sm font-medium">Période</span>
       <div className="flex flex-wrap gap-1">
         {presets.map(([p, l]) => (
-          <button
+          <Button
+            variant={value.preset === p ? "default" : "outline"}
             key={p}
             type="button"
             onClick={() => onChange(p === "custom" ? { ...value, preset: p } : { preset: p, ...presetRange(p) })}
@@ -116,7 +118,7 @@ export function PeriodFilter({ value, onChange }: { value: Period; onChange: (p:
             )}
           >
             {l}
-          </button>
+          </Button>
         ))}
       </div>
       {value.preset === "custom" && (
