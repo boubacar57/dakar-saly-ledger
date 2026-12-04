@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Accounting architecture
+- Database RPCs own atomic financial writes and validate city/role access; RLS also scopes every direct read and private receipt.
+- Roles are stored separately from profiles; grant the initial owner explicitly, never to the first public signup.
+- Shared pure accounting helpers keep dashboard, VAT and report totals consistent.
+- Each admin section has a TanStack child route under the authenticated layout.
