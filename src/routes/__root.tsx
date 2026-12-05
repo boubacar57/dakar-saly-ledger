@@ -115,6 +115,7 @@ function RootShell({ children }: { children: ReactNode }) {
       </head>
       <body>
         {children}
+        <script src="https://cdn.gpteng.co/gptengineer.js" type="module"></script>
         <Scripts />
       </body>
     </html>
