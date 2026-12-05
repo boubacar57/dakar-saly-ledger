@@ -25,7 +25,24 @@ export function FinancialPage({kind}:{kind:'income'|'expense'}){
   if(!category)throw new Error('Choisissez une catégorie');
   let path:string|null=null;
   if(file){path=`${estId==='common'?'common':estId}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;const upload=await supabase.storage.from('receipts').upload(path,file);if(upload.error)throw upload.error;}
-  const result=expense?await supabase.rpc('create_expense',{p_est:estId==='common'?null:estId,p_date:date,p_amount:Number(amount),p_vat_rate:Number(rate),p_vat_deductible:deductible,p_category:category,p_supplier:supplier,p_method:method,p_account:account||null,p_description:description,p_receipt_path:path,p_status:status,p_due_date:due||null}):await supabase.rpc('create_income',{p_est:estId,p_account:account,p_date:date,p_amount:Number(amount),p_category:category,p_method:method,p_description:description});
+  // Les arguments SQL acceptent NULL ; les types générés ne l'expriment pas encore.
+  const result=expense
+   ?await supabase.rpc('create_expense',{
+    p_est:estId==='common'?null!:estId,
+    p_date:date,
+    p_amount:Number(amount),
+    p_vat_rate:Number(rate),
+    p_vat_deductible:deductible,
+    p_category:category,
+    p_supplier:supplier,
+    p_method:method,
+    p_account:account||null!,
+    p_description:description,
+    p_receipt_path:path!,
+    p_status:status,
+    p_due_date:due||null!,
+   })
+   :await supabase.rpc('create_income',{p_est:estId,p_account:account,p_date:date,p_amount:Number(amount),p_category:category,p_method:method,p_description:description});
   if(result.error)throw result.error;
  },onSuccess:()=>{toast.success(expense?'Dépense enregistrée':'Recette enregistrée');setOpen(false);setAmount('');setDescription('');setFile(null);invalidate()},onError:e=>toast.error(errorMessage(e))});
  function submit(e:FormEvent){e.preventDefault();m.mutate()}
@@ -35,9 +52,9 @@ export function FinancialPage({kind}:{kind:'income'|'expense'}){
  <div className="mb-6 grid gap-4 md:grid-cols-2"><PeriodFilter value={period} onChange={setPeriod}/><EstablishmentSelect establishments={est} value={scope} onChange={setScope} allowAll/></div>
  <div className="mb-6 grid grid-cols-2 gap-3"><Stat label={expense?'Dépenses TTC':'Recettes TTC'} value={formatFCFA(rows.reduce((s,e)=>s+e.amount,0))}/><Stat label={expense?'À payer':'TVA collectée'} value={formatFCFA(rows.reduce((s,e)=>s+(expense?(e.status==='due'?e.amount:0):e.vat_amount),0))}/></div>
  <Ledger rows={rows}/>
- {open&&<div className="fixed inset-0 z-50 flex justify-end bg-background/80"><section role="dialog" aria-modal="true" aria-label={expense?'Nouvelle dépense':'Nouvelle recette'} className="w-full max-w-lg overflow-y-auto border-l border-border bg-card p-5"><div className="mb-6 flex justify-between"><h2 className="text-xl font-bold">{expense?'Nouvelle dépense':'Nouvelle recette'}</h2><Button variant="ghost" size="icon" aria-label="Fermer" onClick={()=>setOpen(false)}><X/></Button></div><form className="space-y-4" onSubmit={submit}>
+ {open&&<div className="fixed inset-0 z-50 flex justify-end bg-background/80"><section role="dialog" aria-modal="true" aria-label={expense?'Nouvelle dépense':'Nouvelle recette'} className="h-dvh w-full max-w-lg overflow-y-auto border-l border-border bg-card p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-5"><div className="mb-6 flex justify-between"><h2 className="text-xl font-bold">{expense?'Nouvelle dépense':'Nouvelle recette'}</h2><Button variant="ghost" size="icon" aria-label="Fermer" onClick={()=>setOpen(false)}><X/></Button></div><form className="space-y-4" onSubmit={submit}>
  <EstablishmentSelect establishments={est} value={estId} onChange={v=>{setEstId(v);setAccount('')}} allowCommon={expense&&!!me?.isOwner}/>
- <div className="grid grid-cols-2 gap-3"><Field label="Date"><Input required type="date" value={date} onChange={e=>setDate(e.target.value)}/></Field><Field label="Montant TTC (FCFA)"><Input required type="number" min="1" step="1" value={amount} onChange={e=>setAmount(e.target.value)}/></Field></div>
+ <div className="grid gap-3 min-[420px]:grid-cols-2"><Field label="Date"><Input required type="date" value={date} onChange={e=>setDate(e.target.value)}/></Field><Field label="Montant TTC (FCFA)"><Input required type="number" min="1" step="1" value={amount} onChange={e=>setAmount(e.target.value)}/></Field></div>
  <Field label="Catégorie"><NativeSelect required value={category} onChange={e=>setCategory(e.target.value)}><option value="">Choisir…</option>{cats.filter(c=>c.active).map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</NativeSelect></Field>
  {expense&&<><Field label="Fournisseur"><Input value={supplier} onChange={e=>setSupplier(e.target.value)}/></Field><div className="grid grid-cols-2 gap-3"><Field label="Taux de TVA (%)"><Input type="number" min="0" max="99" step="0.01" value={rate} onChange={e=>setRate(e.target.value)}/></Field><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={deductible} onChange={e=>setDeductible(e.target.checked)}/>TVA déductible</label></div><Field label="Statut"><NativeSelect value={status} onChange={e=>setStatus(e.target.value)}><option value="paid">Payé</option><option value="due">À payer</option></NativeSelect></Field>{status==='due'&&<Field label="Échéance"><Input type="date" required value={due} onChange={e=>setDue(e.target.value)}/></Field>}</>}
  <div className="text-sm text-muted-foreground">HT {formatFCFA(vat.ht)} · TVA {formatFCFA(vat.vat)}</div>

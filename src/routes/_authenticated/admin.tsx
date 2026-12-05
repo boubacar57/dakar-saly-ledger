@@ -82,7 +82,7 @@ function AdminLayout() {
   }
 
   const nav = (
-    <nav className="flex flex-col gap-6">
+    <nav aria-label="Navigation principale" className="flex flex-col gap-6">
       {groups.map((g) => {
         const items = g.items.filter((i) => i.show(me));
         if (!items.length) return null;
@@ -96,8 +96,8 @@ function AdminLayout() {
                     to={i.to}
                     activeOptions={{ exact: i.to === "/admin" }}
                     onClick={() => setOpen(false)}
-                    className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent"
-                    activeProps={{ className: "bg-sidebar-accent text-primary font-medium" }}
+                    className="flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent"
+                    activeProps={{ className: "bg-primary text-primary-foreground font-semibold shadow-sm hover:bg-primary/90" }}
                   >
                     <i.icon className="size-4 shrink-0" />
                     {i.label}
@@ -146,7 +146,7 @@ function AdminLayout() {
         </div>
         {footer}
       </aside>
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-sidebar px-4 py-3 lg:hidden print:hidden">
+      <header className="sticky top-0 z-30 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-sidebar px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] lg:hidden print:hidden">
         {brand}
         <button type="button" aria-label="Menu" onClick={() => setOpen(true)} className="rounded-md p-2 hover:bg-sidebar-accent">
           <Menu className="size-5" />
@@ -171,8 +171,10 @@ function AdminLayout() {
           </aside>
         </div>
       )}
-      <main className={cn("min-w-0 p-4 sm:p-6 lg:p-8")}>
-        {me.roles.length === 0 ? <NoAccess /> : <Outlet />}
+      <main className={cn("min-w-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-6 lg:p-8")}>
+        <div className="mx-auto w-full max-w-[1600px]">
+          {me.roles.length === 0 ? <NoAccess /> : <Outlet />}
+        </div>
       </main>
     </div>
   );
