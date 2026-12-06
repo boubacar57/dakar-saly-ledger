@@ -19,35 +19,35 @@ export type Me = {
   canManage: boolean;
 };
 
+export async function fetchMe(): Promise<Me> {
+  const { data: u } = await supabase.auth.getUser();
+  if (!u.user) throw new Error("Non connecté");
+  const { data, error } = await supabase.from("user_roles").select("role").eq("user_id", u.user.id);
+  if (error) throw error;
+  const roles = (data ?? []).map((r) => r.role);
+  const isOwner = roles.includes("owner");
+  const isAccountant = roles.includes("accountant");
+  return {
+    userId: u.user.id,
+    email: u.user.email ?? "",
+    roles,
+    isOwner,
+    isAccountant,
+    isCashier: roles.includes("cashier"),
+    isDriver: roles.includes("driver"),
+    canManage: isOwner || isAccountant,
+  };
+}
+
 export function useMe() {
-  return useQuery({
-    queryKey: ["me"],
-    queryFn: async (): Promise<Me> => {
-      const { data: u } = await supabase.auth.getUser();
-      if (!u.user) throw new Error("Non connecté");
-      const { data, error } = await supabase.from("user_roles").select("role").eq("user_id", u.user.id);
-      if (error) throw error;
-      const roles = (data ?? []).map((r) => r.role);
-      const isOwner = roles.includes("owner");
-      const isAccountant = roles.includes("accountant");
-      return {
-        userId: u.user.id,
-        email: u.user.email ?? "",
-        roles,
-        isOwner,
-        isAccountant,
-        isCashier: roles.includes("cashier"),
-        isDriver: roles.includes("driver"),
-        canManage: isOwner || isAccountant,
-      };
-    },
-  });
+  return useQuery({ queryKey: ["me"], queryFn: fetchMe });
 }
 
 /** Establishments the server lets this user see (RLS filters by city / assignment). */
 export function useEstablishments() {
   return useQuery({
     queryKey: ["establishments"],
+    staleTime: 5 * 60_000,
     queryFn: async () => {
       const { data, error } = await supabase.from("establishments").select("*").order("city").order("name");
       if (error) throw error;
@@ -70,6 +70,7 @@ export function useAccounts() {
 export function useCategories(kind?: "income" | "expense") {
   return useQuery({
     queryKey: ["categories", kind ?? "all"],
+    staleTime: 5 * 60_000,
     queryFn: async () => {
       let q = supabase.from("categories").select("*").order("name");
       if (kind) q = q.eq("kind", kind);
@@ -83,6 +84,7 @@ export function useCategories(kind?: "income" | "expense") {
 export function useSettings() {
   return useQuery({
     queryKey: ["settings"],
+    staleTime: 5 * 60_000,
     queryFn: async () => {
       const { data, error } = await supabase.from("settings").select("*").eq("id", 1).maybeSingle();
       if (error) throw error;

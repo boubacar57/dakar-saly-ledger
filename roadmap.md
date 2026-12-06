@@ -1,4 +1,5 @@
 # SOMUST Admin
+- [ ] Mesurer puis accélérer le chargement initial et la fluidité des pages comptables, sans changer l’apparence ni les droits.
 - [x] Adapter le tableau de bord à l’exemple fourni et vérifier les affichages téléphone et tablette.
 - [ ] Finish phase 1 screens: income, expenses, accounts, VAT, journal, reports, staff and activity.
 - [ ] Secure owner bootstrap and atomic city/role assignments; audit every write.

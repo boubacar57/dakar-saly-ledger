@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import {
   ArrowDownRight,
   ArrowRight,
@@ -10,23 +10,7 @@ import {
   TrendingUp,
   WalletCards,
 } from "lucide-react";
-import {
-  Area,
-  AreaChart,
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Legend,
-  Line,
-  LineChart,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+
 import { Button } from "@/components/ui/button";
 import {
   Empty,
@@ -46,14 +30,10 @@ export const Route = createFileRoute("/_authenticated/admin/")({
   component: Dashboard,
 });
 
-const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
-const tooltipStyle = {
-  background: "var(--popover)",
-  border: "1px solid var(--border)",
-  borderRadius: 10,
-  color: "var(--foreground)",
-  fontSize: 12,
-};
+const OverviewChart = lazy(() => import("@/components/acc/dashboard-charts").then((module) => ({ default: module.OverviewChart })));
+const EstablishmentChart = lazy(() => import("@/components/acc/dashboard-charts").then((module) => ({ default: module.EstablishmentChart })));
+const MarginGauge = lazy(() => import("@/components/acc/dashboard-charts").then((module) => ({ default: module.MarginGauge })));
+const BreakdownChart = lazy(() => import("@/components/acc/dashboard-charts").then((module) => ({ default: module.BreakdownChart })));
 
 function variation(current: number, previous: number): number | null {
   if (!previous) return null;
@@ -71,15 +51,19 @@ function MoneyValue({ value }: { value: number }) {
 }
 
 function Sparkline({ values, color }: { values: number[]; color: string }) {
-  const data = (values.length ? values : [0, 0]).map((value, index) => ({ index, value }));
+  const data = values.length > 1 ? values : [values[0] ?? 0, values[0] ?? 0];
+  const min = Math.min(...data);
+  const max = Math.max(...data);
+  const range = max - min;
+  const points = data.map((value, index) => {
+    const x = (index / (data.length - 1)) * 80;
+    const y = range ? 32 - ((value - min) / range) * 28 : 18;
+    return `${x},${y}`;
+  }).join(" ");
   return (
-    <div className="h-9 w-16 shrink-0 sm:w-20" aria-hidden="true">
-      <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data}>
-          <Line type="monotone" dataKey="value" stroke={color} strokeWidth={2} dot={false} isAnimationActive={false} />
-        </LineChart>
-      </ResponsiveContainer>
-    </div>
+    <svg viewBox="0 0 80 36" className="h-9 w-16 shrink-0 sm:w-20" aria-hidden="true">
+      <polyline points={points} fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 
@@ -265,21 +249,7 @@ function Dashboard() {
             <div className="flex min-w-0 flex-col gap-4">
               <ChartCard title="Vue d’ensemble financière" subtitle="Recettes et dépenses sur la période">
                 {byDay.length ? (
-                  <AreaChart data={byDay} margin={{ top: 8, right: 4, left: -16, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="revenueFill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.28} />
-                        <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid stroke="var(--border)" vertical={false} strokeDasharray="3 3" />
-                    <XAxis dataKey="date" stroke="var(--muted-foreground)" fontSize={10} tickLine={false} axisLine={false} />
-                    <YAxis stroke="var(--muted-foreground)" fontSize={10} tickLine={false} axisLine={false} tickFormatter={(value: number) => `${Math.round(value / 1000)}k`} />
-                    <Tooltip contentStyle={tooltipStyle} formatter={(value) => formatFCFA(Number(value))} />
-                    <Legend iconType="circle" iconSize={7} wrapperStyle={{ fontSize: 12 }} />
-                    <Area type="monotone" dataKey="Recettes" stroke="var(--chart-1)" strokeWidth={2.5} fill="url(#revenueFill)" />
-                    <Area type="monotone" dataKey="Dépenses" stroke="var(--chart-3)" strokeWidth={2} fill="transparent" />
-                  </AreaChart>
+                  <OverviewChart data={byDay} />
                 ) : (
                   <ChartEmpty />
                 )}
@@ -287,15 +257,7 @@ function Dashboard() {
 
               <ChartCard title="Comparaison des établissements" subtitle="Recettes et dépenses par point de vente">
                 {byEst.some((item) => item.Recettes || item.Dépenses) ? (
-                  <BarChart data={byEst} margin={{ top: 8, right: 4, left: -16, bottom: 0 }}>
-                    <CartesianGrid stroke="var(--border)" vertical={false} />
-                    <XAxis dataKey="name" stroke="var(--muted-foreground)" fontSize={9} tickLine={false} interval={0} />
-                    <YAxis stroke="var(--muted-foreground)" fontSize={10} tickFormatter={(value: number) => `${Math.round(value / 1000)}k`} />
-                    <Tooltip contentStyle={tooltipStyle} formatter={(value) => formatFCFA(Number(value))} />
-                    <Legend iconType="circle" iconSize={7} wrapperStyle={{ fontSize: 12 }} />
-                    <Bar dataKey="Recettes" fill="var(--chart-1)" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="Dépenses" fill="var(--chart-3)" radius={[4, 4, 0, 0]} />
-                  </BarChart>
+                  <EstablishmentChart data={byEst} />
                 ) : (
                   <ChartEmpty />
                 )}
@@ -314,23 +276,9 @@ function Dashboard() {
                   </span>
                 </div>
                 <div className="relative mx-auto mt-2 h-40 max-w-56">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={[{ name: "Marge", value: gaugeValue }, { name: "Reste", value: 100 - gaugeValue }]}
-                        dataKey="value"
-                        startAngle={210}
-                        endAngle={-30}
-                        innerRadius={54}
-                        outerRadius={68}
-                        stroke="none"
-                        cornerRadius={6}
-                      >
-                        <Cell fill={t.result >= 0 ? "var(--success)" : "var(--destructive)"} />
-                        <Cell fill="var(--muted)" />
-                      </Pie>
-                    </PieChart>
-                  </ResponsiveContainer>
+                  <Suspense fallback={null}>
+                    <MarginGauge value={gaugeValue} positive={t.result >= 0} />
+                  </Suspense>
                   <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                     <strong className="text-3xl font-extrabold">{marginRate} %</strong>
                     <span className="text-[10px] text-muted-foreground">du chiffre d’affaires</span>
@@ -386,26 +334,10 @@ function Dashboard() {
 
           <div className="mt-4 grid min-w-0 gap-4 lg:grid-cols-2">
             <ChartCard title="Dépenses par catégorie" subtitle="Répartition des sorties d’argent">
-              {byCat.length ? (
-                <PieChart>
-                  <Pie data={byCat} dataKey="value" nameKey="name" innerRadius={52} outerRadius={86} paddingAngle={2} stroke="var(--card)">
-                    {byCat.map((item, index) => <Cell key={item.name} fill={COLORS[index % COLORS.length] ?? "var(--chart-1)"} />)}
-                  </Pie>
-                  <Tooltip contentStyle={tooltipStyle} formatter={(value) => formatFCFA(Number(value))} />
-                  <Legend iconType="circle" iconSize={7} wrapperStyle={{ fontSize: 11 }} />
-                </PieChart>
-              ) : <ChartEmpty />}
+              {byCat.length ? <BreakdownChart data={byCat} /> : <ChartEmpty />}
             </ChartCard>
             <ChartCard title="Recettes par mode de paiement" subtitle="Espèces, mobile money et autres moyens">
-              {byMethod.length ? (
-                <PieChart>
-                  <Pie data={byMethod} dataKey="value" nameKey="name" innerRadius={52} outerRadius={86} paddingAngle={2} stroke="var(--card)">
-                    {byMethod.map((item, index) => <Cell key={item.name} fill={COLORS[index % COLORS.length] ?? "var(--chart-1)"} />)}
-                  </Pie>
-                  <Tooltip contentStyle={tooltipStyle} formatter={(value) => formatFCFA(Number(value))} />
-                  <Legend iconType="circle" iconSize={7} wrapperStyle={{ fontSize: 11 }} />
-                </PieChart>
-              ) : <ChartEmpty />}
+              {byMethod.length ? <BreakdownChart data={byMethod} /> : <ChartEmpty />}
             </ChartCard>
           </div>
 
@@ -471,7 +403,9 @@ function ChartCard({ title, subtitle, children }: { title: string; subtitle: str
         <p className="mt-1 text-[11px] text-muted-foreground sm:text-xs">{subtitle}</p>
       </div>
       <div className="h-64 min-w-0 sm:h-72">
-        <ResponsiveContainer width="100%" height="100%">{children}</ResponsiveContainer>
+        <Suspense fallback={<div className="flex h-full items-center justify-center text-xs text-muted-foreground">Chargement du graphique…</div>}>
+          {children}
+        </Suspense>
       </div>
     </section>
   );
