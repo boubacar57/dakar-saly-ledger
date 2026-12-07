@@ -22,6 +22,20 @@
       "when": 1796342653618,
       "tag": "0002_designated_owner",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796602143593,
+      "tag": "0003_add_daily_journal_module",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796602159092,
+      "tag": "0004_add_journal_service_analysis",
+      "breakpoints": true
     }
   ]
 }

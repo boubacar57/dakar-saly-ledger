@@ -103,6 +103,69 @@ export type Database = {
         }
         Relationships: []
       }
+      daily_journals: {
+        Row: {
+          created_at: string
+          created_by: string
+          director_signature: string | null
+          director_visa_at: string | null
+          director_visa_by: string | null
+          establishment_id: string
+          id: string
+          journal_date: string
+          manager_signature: string | null
+          manager_visa_at: string | null
+          manager_visa_by: string | null
+          previous_balance: number
+          reopen_reason: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          director_signature?: string | null
+          director_visa_at?: string | null
+          director_visa_by?: string | null
+          establishment_id: string
+          id?: string
+          journal_date: string
+          manager_signature?: string | null
+          manager_visa_at?: string | null
+          manager_visa_by?: string | null
+          previous_balance?: number
+          reopen_reason?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          director_signature?: string | null
+          director_visa_at?: string | null
+          director_visa_by?: string | null
+          establishment_id?: string
+          id?: string
+          journal_date?: string
+          manager_signature?: string | null
+          manager_visa_at?: string | null
+          manager_visa_by?: string | null
+          previous_balance?: number
+          reopen_reason?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_journals_establishment_id_fkey"
+            columns: ["establishment_id"]
+            isOneToOne: false
+            referencedRelation: "establishments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       entries: {
         Row: {
           account_id: string | null
@@ -255,25 +318,176 @@ export type Database = {
       }
       establishments: {
         Row: {
+          break_even_threshold: number
           city: Database["public"]["Enums"]["city"]
           concept: string
+          director_name: string
           id: string
+          manager_name: string
           name: string
         }
         ComputedFields: never
         Insert: {
+          break_even_threshold?: number
           city: Database["public"]["Enums"]["city"]
           concept: string
+          director_name?: string
           id: string
+          manager_name?: string
           name: string
         }
         Update: {
+          break_even_threshold?: number
           city?: Database["public"]["Enums"]["city"]
           concept?: string
+          director_name?: string
           id?: string
+          manager_name?: string
           name?: string
         }
         Relationships: []
+      }
+      journal_lines: {
+        Row: {
+          amount_ht: number
+          amount_ttc: number
+          beneficiary: string
+          created_at: string
+          designation: string
+          due_date: string | null
+          id: string
+          journal_id: string
+          line_type: string
+          order_ref: string | null
+          pay_status: string
+          piece_ref: string | null
+          service_id: string | null
+          support: string
+          vat_amount: number
+        }
+        ComputedFields: never
+        Insert: {
+          amount_ht: number
+          amount_ttc: number
+          beneficiary: string
+          created_at?: string
+          designation: string
+          due_date?: string | null
+          id?: string
+          journal_id: string
+          line_type: string
+          order_ref?: string | null
+          pay_status?: string
+          piece_ref?: string | null
+          service_id?: string | null
+          support: string
+          vat_amount?: number
+        }
+        Update: {
+          amount_ht?: number
+          amount_ttc?: number
+          beneficiary?: string
+          created_at?: string
+          designation?: string
+          due_date?: string | null
+          id?: string
+          journal_id?: string
+          line_type?: string
+          order_ref?: string | null
+          pay_status?: string
+          piece_ref?: string | null
+          service_id?: string | null
+          support?: string
+          vat_amount?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "journal_lines_journal_id_fkey"
+            columns: ["journal_id"]
+            isOneToOne: false
+            referencedRelation: "daily_journals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "journal_lines_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "journal_services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      journal_services: {
+        Row: {
+          cash_counted: number | null
+          cash_start: number
+          cash_start_reason: string | null
+          ch_card: number
+          ch_cash: number
+          ch_om: number
+          ch_wave: number
+          closer_name: string | null
+          discounts: number
+          ends_at: string | null
+          gross_sales: number
+          id: string
+          journal_id: string
+          name: string
+          opener_name: string | null
+          pos_out_total: number
+          service_position: number
+          starts_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cash_counted?: number | null
+          cash_start?: number
+          cash_start_reason?: string | null
+          ch_card?: number
+          ch_cash?: number
+          ch_om?: number
+          ch_wave?: number
+          closer_name?: string | null
+          discounts?: number
+          ends_at?: string | null
+          gross_sales?: number
+          id?: string
+          journal_id: string
+          name: string
+          opener_name?: string | null
+          pos_out_total?: number
+          service_position?: number
+          starts_at?: string | null
+        }
+        Update: {
+          cash_counted?: number | null
+          cash_start?: number
+          cash_start_reason?: string | null
+          ch_card?: number
+          ch_cash?: number
+          ch_om?: number
+          ch_wave?: number
+          closer_name?: string | null
+          discounts?: number
+          ends_at?: string | null
+          gross_sales?: number
+          id?: string
+          journal_id?: string
+          name?: string
+          opener_name?: string | null
+          pos_out_total?: number
+          service_position?: number
+          starts_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "journal_services_journal_id_fkey"
+            columns: ["journal_id"]
+            isOneToOne: false
+            referencedRelation: "daily_journals"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       owner_designation: {
         Row: {
@@ -458,6 +672,10 @@ export type Database = {
         Returns: boolean
       }
       can_manage_est: { Args: { _est: string; _uid: string }; Returns: boolean }
+      can_read_journal: {
+        Args: { _journal: string; _uid: string }
+        Returns: boolean
+      }
       create_collection: {
         Args: {
           p_amount: number
@@ -512,6 +730,7 @@ export type Database = {
       }
       current_vat_rate: { Args: Record<PropertyKey, never>; Returns: number }
       dakar_today: { Args: Record<PropertyKey, never>; Returns: string }
+      delete_journal_line: { Args: { p_line: string }; Returns: undefined }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -521,6 +740,13 @@ export type Database = {
       }
       is_cashier_of: { Args: { _est: string; _uid: string }; Returns: boolean }
       is_driver_of: { Args: { _est: string; _uid: string }; Returns: boolean }
+      journal_analysis: { Args: { p_journal: string }; Returns: Json }
+      journal_carry_balance: {
+        Args: { p_date: string; p_est: string }
+        Returns: number
+      }
+      journal_net_global: { Args: { p_journal: string }; Returns: number }
+      journal_service_analysis: { Args: { p_journal: string }; Returns: Json }
       log_activity: {
         Args: {
           _action: string
@@ -536,8 +762,55 @@ export type Database = {
         Returns: undefined
       }
       remit_collection: { Args: { p_entry: string }; Returns: undefined }
+      reopen_journal: {
+        Args: { p_journal: string; p_reason: string }
+        Returns: undefined
+      }
       reverse_entry: {
         Args: { p_entry: string; p_reason: string }
+        Returns: string
+      }
+      save_journal: {
+        Args: { p_date: string; p_est: string; p_previous_balance: number }
+        Returns: string
+      }
+      save_journal_line: {
+        Args: {
+          p_amount_ttc: number
+          p_beneficiary: string
+          p_designation: string
+          p_due_date: string
+          p_journal: string
+          p_line: string
+          p_order_ref: string
+          p_pay_status: string
+          p_piece: string
+          p_service: string
+          p_support: string
+          p_type: string
+        }
+        Returns: string
+      }
+      save_journal_service: {
+        Args: {
+          p_card: number
+          p_cash: number
+          p_cash_counted: number
+          p_cash_start: number
+          p_cash_start_reason: string
+          p_closer: string
+          p_disc: number
+          p_ends_at: string
+          p_gross: number
+          p_journal: string
+          p_name: string
+          p_om: number
+          p_opener: string
+          p_pos_out: number
+          p_position: number
+          p_starts_at: string
+          p_wave: number
+        }
         Returns: string
       }
       set_opening_balance: {
@@ -553,12 +826,22 @@ export type Database = {
         }
         Returns: undefined
       }
+      submit_journal: { Args: { p_journal: string }; Returns: undefined }
       vat_split: {
         Args: { _rate: number; _ttc: number }
         Returns: {
           ht: number
           vat: number
         }[]
+      }
+      visa_journal: {
+        Args: {
+          p_comment: string
+          p_journal: string
+          p_role: string
+          p_signature: string
+        }
+        Returns: undefined
       }
     }
     Enums: {

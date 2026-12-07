@@ -127,3 +127,40 @@
 }
 
 @media print { body { background: white; color: black; } aside, header, button { display: none !important; } main { padding: 0; } }
+
+/* ---- Journal quotidien : feuille A4 imprimable ---- */
+@media print {
+  @page { size: A4; margin: 12mm; }
+
+  .journal-print { display: block !important; color: #000; background: #fff; font-size: 10px; }
+  .journal-print__band {
+    text-align: center; font-weight: 800; font-size: 14px;
+    border-bottom: 2px solid #000; padding-bottom: 4px; margin-bottom: 6px;
+  }
+  .journal-print__meta { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+  .journal-print__meta td { border: 1px solid #999; padding: 3px 6px; }
+  .journal-print__meta td:nth-child(odd) { background: #f2f2f2; font-weight: 700; width: 14%; }
+  .journal-print__title {
+    font-size: 12px; font-weight: 800; margin: 10px 0 4px;
+    text-transform: uppercase; break-after: avoid;
+  }
+  .journal-print__table { width: 100%; border-collapse: collapse; break-inside: auto; }
+  .journal-print__table th, .journal-print__table td {
+    border: 1px solid #999; padding: 3px 5px; text-align: left; vertical-align: top;
+  }
+  .journal-print__table th { background: #eee; font-weight: 700; }
+  .journal-print__table .num { text-align: right; white-space: nowrap; }
+  .journal-print__total td { font-weight: 800; background: #f7f7f7; }
+  .journal-print__empty { text-align: center; color: #666; }
+  .journal-print__visas { display: flex; gap: 16px; margin-top: 14px; break-inside: avoid; }
+  .journal-print__visas > div { flex: 1; border: 1px solid #999; padding: 6px; }
+  .journal-print__visa-title { font-weight: 700; margin-bottom: 4px; }
+  .journal-print__sig { height: 48px; }
+  .journal-print__sig-line { height: 40px; border-bottom: 1px solid #333; }
+  .journal-print__sig-date { font-size: 9px; color: #444; margin-top: 2px; }
+  .journal-print__blank { text-align: center; font-weight: 800; margin-top: 10px; }
+  .journal-print__foot {
+    margin-top: 10px; border-top: 1px solid #999; padding-top: 4px;
+    font-size: 9px; text-align: center;
+  }
+}

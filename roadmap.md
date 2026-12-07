@@ -1,5 +1,7 @@
 # SOMUST Admin
 - [ ] Mesurer puis accélérer le chargement initial et la fluidité des pages comptables, sans changer l’apparence ni les droits.
+- [ ] Module « Journal quotidien et Analyse financière » : fiche par établissement et par date, services, ventes par canal, caisse physique, sorties POS, lignes achats/charges/salaires/fournisseurs de stock, analyse financière, visas Gérante puis Direction, PDF A4, export Excel/CSV, droits par ville.
+- [ ] Phase 2 du journal : stock par fournisseur (catalogue, inventaire, consommation cuisine, grammage).
 - [x] Adapter le tableau de bord à l’exemple fourni et vérifier les affichages téléphone et tablette.
 - [ ] Finish phase 1 screens: income, expenses, accounts, VAT, journal, reports, staff and activity.
 - [ ] Secure owner bootstrap and atomic city/role assignments; audit every write.
