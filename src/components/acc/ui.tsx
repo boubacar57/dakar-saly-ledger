@@ -21,7 +21,7 @@ export function NativeSelect({ className, ...props }: SelectHTMLAttributes<HTMLS
     <select
       {...props}
       className={cn(
-        "h-10 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+        "h-11 w-full rounded-xl border border-input bg-background px-3 text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
         className,
       )}
     />
@@ -113,7 +113,7 @@ export function PeriodFilter({ value, onChange }: { value: Period; onChange: (p:
             type="button"
             onClick={() => onChange(p === "custom" ? { ...value, preset: p } : { preset: p, ...presetRange(p) })}
             className={cn(
-              "h-9 rounded-md border px-3 text-sm",
+              "h-11 min-w-0 rounded-xl border px-3 text-sm",
               value.preset === p ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:bg-accent",
             )}
           >
@@ -129,14 +129,14 @@ export function PeriodFilter({ value, onChange }: { value: Period; onChange: (p:
             value={value.from}
             max={value.to || dakarToday()}
             onChange={(e) => onChange({ ...value, from: e.target.value })}
-            className="h-9 rounded-md border border-input bg-background px-2 text-sm"
+            className="h-11 min-w-0 rounded-xl border border-input bg-background px-2 text-sm"
           />
           <input
             type="date"
             aria-label="Au"
             value={value.to}
             onChange={(e) => onChange({ ...value, to: e.target.value })}
-            className="h-9 rounded-md border border-input bg-background px-2 text-sm"
+            className="h-11 min-w-0 rounded-xl border border-input bg-background px-2 text-sm"
           />
         </div>
       )}
@@ -155,12 +155,12 @@ export function downloadFile(filename: string, content: string, mime = "text/csv
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <div className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">{children}</div>;
+  return <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">{children}</div>;
 }
 
 export function PrintHeader({ title, scope, period }: { title: string; scope: string; period: string }) {
   return (
-    <div className="mb-4 hidden border-b border-black pb-2 text-black print:block">
+    <div className="mb-4 hidden border-b border-print-ink pb-2 text-print-ink print:block">
       <div className="text-lg font-bold">{title}</div>
       <div className="text-sm">
         {scope} · {period}

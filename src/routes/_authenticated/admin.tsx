@@ -1,6 +1,6 @@
-import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useNavigate, useLocation } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   ArrowLeftRight,
   BarChart3,
@@ -17,7 +17,15 @@ import {
   TrendingUp,
   Users,
   X,
+  Moon,
+  Sun,
+  Search,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { TooltipProvider, Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import { Input } from "@/components/ui/input";
+import { AddMenu } from "@/components/acc/add-menu";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe, type Me } from "@/lib/acc-data";
 import { ROLE_LABELS } from "@/lib/money";
@@ -68,6 +76,12 @@ const groups: Array<{ title: string; items: Item[] }> = [
 function AdminLayout() {
   const { data: me, isLoading } = useMe();
   const [open, setOpen] = useState(false);
+  const [theme, setTheme] = useState("light");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const location = useLocation();
+  useEffect(() => { setTheme(localStorage.getItem("somust-compta-theme") === "dark" ? "dark" : "light"); }, []);
+  function toggleTheme() { const next = theme === "dark" ? "light" : "dark"; setTheme(next); localStorage.setItem("somust-compta-theme", next); }
   const qc = useQueryClient();
   const navigate = useNavigate();
 
@@ -89,20 +103,20 @@ function AdminLayout() {
         if (!items.length) return null;
         return (
           <div key={g.title}>
-            <div className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">{g.title}</div>
+            <div className="mb-3 hidden px-3 text-xs font-semibold uppercase text-inverse-muted xl:block">{g.title}</div>
             <ul className="flex flex-col gap-0.5">
               {items.map((i) => (
                 <li key={i.to}>
-                  <Link
+                  <Tooltip><TooltipTrigger asChild><Link
                     to={i.to}
+                    aria-label={i.label}
                     activeOptions={{ exact: i.to === "/admin" }}
                     onClick={() => setOpen(false)}
-                    className="flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent"
-                    activeProps={{ className: "bg-primary text-primary-foreground font-semibold shadow-sm hover:bg-primary/90" }}
+                    className="nav-item flex h-11 items-center gap-3 rounded-xl px-3 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent"
                   >
-                    <i.icon className="size-4 shrink-0" />
-                    {i.label}
-                  </Link>
+                    <i.icon className="size-5 shrink-0" />
+                    <span className={open ? "inline" : "hidden xl:inline"}>{i.label}</span>
+                  </Link></TooltipTrigger><TooltipContent side="right" className="border-inverse bg-inverse text-inverse-foreground xl:hidden">{i.label}</TooltipContent></Tooltip>
                 </li>
               ))}
             </ul>
@@ -112,73 +126,29 @@ function AdminLayout() {
     </nav>
   );
 
-  const footer = (
-    <div className="border-t border-sidebar-border pt-4">
-      <div className="truncate px-3 text-sm font-medium">{me.email}</div>
-      <div className="px-3 text-xs text-muted-foreground">
-        {me.roles.length ? me.roles.map((r) => ROLE_LABELS[r]).join(", ") : "Aucun rôle"}
-      </div>
-      <button
-        type="button"
-        onClick={signOut}
-        className="mt-3 flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
-      >
-        <LogOut className="size-4" /> Se déconnecter
-      </button>
+  const visibleItems = groups.flatMap(g => g.items).filter(i => i.show(me));
+  const current = visibleItems.find(i => i.to === location.pathname.replace(/\/$/, ""));
+  const name = me.email.split("@")[0] ?? "SOMUST";
+  const initials = name.slice(0, 2).toUpperCase();
+  const footer = <div className="border-t border-sidebar-border pt-4"><div className="flex min-w-0 items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary font-bold text-primary-foreground">{initials}</span><div className={cn("min-w-0", !open && "hidden xl:block")}><p className="truncate text-sm font-semibold text-sidebar-foreground" title={me.email}>{name}</p><p className="truncate text-xs text-inverse-muted">{me.roles.map(r => ROLE_LABELS[r]).join(", ") || "Aucun rôle"}</p></div></div><Button variant="ghost" onClick={signOut} aria-label="Se déconnecter" title="Se déconnecter" className="mt-3 w-full justify-start px-2 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground"><LogOut /><span className={open ? "inline" : "hidden xl:inline"}>Se déconnecter</span></Button></div>;
+  const brand = <div className="flex min-w-0 items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-xl font-extrabold text-primary-foreground">S<span className="sr-only">SOMUST</span></span><div className={open ? "block" : "hidden xl:block"}><p className="text-base font-extrabold text-sidebar-foreground">SOMUST<span className="text-primary">.</span></p><p className="text-xs text-inverse-muted">Compta · SO ICY</p></div></div>;
+  const home = me.canManage ? "/admin" : "/admin/encaissements";
+  return <TooltipProvider delayDuration={150}><div className="compta-theme min-h-screen bg-background text-foreground" data-theme={theme}>
+    <aside className="fixed inset-y-0 left-0 z-40 hidden w-[72px] flex-col justify-between overflow-y-auto border-r border-sidebar-border bg-sidebar px-3 py-6 md:flex xl:w-64 xl:px-4 print:hidden"><div className="flex flex-col gap-8">{brand}{nav}</div>{footer}</aside>
+    <div className="min-w-0 md:ml-[72px] xl:ml-64">
+      <header className="sticky top-0 z-30 grid h-[72px] grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-border bg-card px-4 sm:px-6 print:hidden"><div className="min-w-0"><p className="truncate text-base font-bold sm:text-lg">{me.isCashier && !me.canManage ? "Ma caisse" : current?.label ?? "SOMUST Compta"}</p><p className="text-xs text-muted-foreground">SOMUST / SO ICY <span className="hidden sm:inline">· Dakar & Saly / Mbour</span></p></div><div className="flex shrink-0 items-center gap-1 sm:gap-2"><Button variant="ghost" size="icon" aria-label="Rechercher une page" onClick={() => setSearchOpen(true)}><Search /></Button><Button variant="ghost" size="icon" aria-label={theme === "dark" ? "Activer le mode clair" : "Activer le mode sombre"} title={theme === "dark" ? "Mode clair" : "Mode sombre"} onClick={toggleTheme}>{theme === "dark" ? <Sun /> : <Moon />}</Button><span className="hidden md:block"><AddMenu me={me} /></span></div></header>
+      <main className="min-w-0 px-4 py-6 pb-28 sm:px-6 md:pb-6"><div className="mx-auto w-full max-w-[1440px]">{me.roles.length === 0 ? <NoAccess /> : <Outlet />}</div></main>
     </div>
-  );
-
-  const brand = (
-    <div className="flex items-center gap-2 px-3">
-      <div className="flex size-8 items-center justify-center rounded-md bg-primary font-black text-primary-foreground">S</div>
-      <div>
-        <div className="text-sm font-bold leading-tight">SOMUST Admin</div>
-        <div className="text-[11px] text-muted-foreground">Dakar · Saly</div>
-      </div>
-    </div>
-  );
-
-  return (
-    <div className="min-h-screen bg-background lg:grid lg:grid-cols-[250px_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-screen flex-col justify-between gap-6 overflow-y-auto border-r border-sidebar-border bg-sidebar p-4 lg:flex print:hidden">
-        <div className="flex flex-col gap-8">
-          {brand}
-          {nav}
-        </div>
-        {footer}
-      </aside>
-      <header className="sticky top-0 z-30 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-sidebar px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] lg:hidden print:hidden">
-        {brand}
-        <button type="button" aria-label="Menu" onClick={() => setOpen(true)} className="rounded-md p-2 hover:bg-sidebar-accent">
-          <Menu className="size-5" />
-        </button>
-      </header>
-      {open && (
-        <div className="fixed inset-0 z-40 bg-black/60 lg:hidden" onClick={() => setOpen(false)}>
-          <aside
-            className="flex h-full w-72 flex-col justify-between gap-6 overflow-y-auto bg-sidebar p-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex flex-col gap-8">
-              <div className="flex items-center justify-between">
-                {brand}
-                <button type="button" aria-label="Fermer" onClick={() => setOpen(false)} className="p-2">
-                  <X className="size-5" />
-                </button>
-              </div>
-              {nav}
-            </div>
-            {footer}
-          </aside>
-        </div>
-      )}
-      <main className={cn("min-w-0 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-6 lg:p-8")}>
-        <div className="mx-auto w-full max-w-[1600px]">
-          {me.roles.length === 0 ? <NoAccess /> : <Outlet />}
-        </div>
-      </main>
-    </div>
-  );
+    <nav aria-label="Navigation mobile" className="mobile-nav fixed inset-x-0 bottom-0 z-40 grid h-[calc(64px+env(safe-area-inset-bottom))] grid-cols-5 items-start bg-sidebar px-2 pb-[env(safe-area-inset-bottom)] text-sidebar-foreground md:hidden print:hidden">
+      <Link to={home} activeOptions={{ exact: true }} className="flex h-16 flex-col items-center justify-center gap-1 text-[10px]"><LayoutDashboard className="size-5" />Accueil</Link>
+      {(me.canManage || me.isCashier) ? <Link to="/admin/journal-quotidien" className="flex h-16 flex-col items-center justify-center gap-1 text-[10px]"><BookOpen className="size-5" />Journal</Link> : <Link to="/admin/encaissements" className="flex h-16 flex-col items-center justify-center gap-1 text-[10px]"><HandCoins className="size-5" />Saisies</Link>}
+      <div className="flex h-16 flex-col items-center gap-1"><AddMenu me={me} mobile /><span className="text-[10px]">Ajouter</span></div>
+      <Link to={me.canManage ? "/admin/comptes" : "/admin/encaissements"} className="flex h-16 flex-col items-center justify-center gap-1 text-[10px]"><ArrowLeftRight className="size-5" />Caisse</Link>
+      <Button variant="ghost" aria-label="Plus de pages" onClick={() => setOpen(true)} className="h-16 flex-col gap-1 rounded-none px-1 text-[10px] hover:bg-sidebar-accent hover:text-sidebar-foreground"><Menu />Plus</Button>
+    </nav>
+    <Sheet open={open} onOpenChange={setOpen}><SheetContent side="left" className="max-w-xs overflow-auto bg-sidebar text-sidebar-foreground"><SheetTitle className="sr-only">Menu SOMUST Compta</SheetTitle><SheetDescription className="sr-only">Toutes vos pages autorisées</SheetDescription><div className="mb-8">{brand}</div>{nav}<div className="mt-8">{footer}</div></SheetContent></Sheet>
+    <Sheet open={searchOpen} onOpenChange={setSearchOpen}><SheetContent className="overflow-auto"><SheetTitle>Rechercher une page</SheetTitle><SheetDescription>Pages disponibles dans votre espace</SheetDescription><Input aria-label="Nom de la page" placeholder="Journal, dépenses, comptes…" value={search} onChange={e => setSearch(e.target.value)} className="my-6" /><nav aria-label="Résultats de recherche">{visibleItems.filter(i => i.label.toLocaleLowerCase("fr").includes(search.toLocaleLowerCase("fr"))).map(i => <Link key={i.to} to={i.to} onClick={() => setSearchOpen(false)} className="flex min-h-11 items-center gap-3 rounded-xl px-3 hover:bg-accent"><i.icon className="size-5" />{i.label}</Link>)}</nav></SheetContent></Sheet>
+  </div></TooltipProvider>;
 }
 
 function NoAccess() {

@@ -1,4 +1,5 @@
 # SOMUST Admin
+- [ ] Moderniser les écrans comptables en noir, jaune et blanc, thèmes clair/sombre, navigation mobile et graphiques accessibles, sans changer données ni accès.
 - [ ] Mesurer puis accélérer le chargement initial et la fluidité des pages comptables, sans changer l’apparence ni les droits.
 - [x] Module « Journal quotidien (phase 1 ; à vérifier à l'écran par la direction) et Analyse financière » : fiche par établissement et par date, services, ventes par canal, caisse physique, sorties POS, lignes achats/charges/salaires/fournisseurs de stock, analyse financière, visas Gérante puis Direction, PDF A4, export Excel/CSV, droits par ville.
 - [ ] Phase 2 du journal : stock par fournisseur (catalogue, inventaire, consommation cuisine, grammage).
