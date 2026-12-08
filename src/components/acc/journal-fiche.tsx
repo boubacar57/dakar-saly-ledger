@@ -144,8 +144,8 @@ function ServiceCard({
         p_journal: journalId,
         p_position: position,
         p_name: form.name,
-        p_starts_at: toIso(form.starts_at),
-        p_ends_at: toIso(form.ends_at),
+        p_starts_at: toIso(form.starts_at)!,
+        p_ends_at: toIso(form.ends_at)!,
         p_opener: form.opener_name,
         p_closer: form.closer_name,
         p_gross: gross,
@@ -156,7 +156,7 @@ function ServiceCard({
         p_card: num(form.ch_card),
         p_cash_start: num(form.cash_start),
         p_cash_start_reason: form.cash_start_reason,
-        p_cash_counted: form.cash_counted === "" ? null : num(form.cash_counted),
+        p_cash_counted: (form.cash_counted === "" ? null : num(form.cash_counted))!,
         p_pos_out: num(form.pos_out_total),
       });
       if (error) throw error;
@@ -213,7 +213,7 @@ function ServiceCard({
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {(["ch_cash", "ch_wave", "ch_om", "ch_card"] as const).map((k) => (
-            <Field key={k} label={CHANNEL_LABELS[k === "ch_om" ? "orange_money" : k === "ch_card" ? "card" : k === "ch_wave" ? "wave" : "cash"]}>
+            <Field key={k} label={CHANNEL_LABELS[k === "ch_om" ? "orange_money" : k === "ch_card" ? "card" : k === "ch_wave" ? "wave" : "cash"] ?? k}>
               <Input type="number" min="0" step="1" value={form[k]} onChange={set(k)} disabled={locked} />
             </Field>
           ))}
@@ -325,8 +325,8 @@ function LinesSection({
       if (!form.support) throw new Error("Le support de règlement est obligatoire pour chaque ligne");
       const { error } = await supabase.rpc("save_journal_line", {
         p_journal: journalId,
-        p_line: editing,
-        p_service: form.service_id || null,
+        p_line: editing!,
+        p_service: (form.service_id || null)!,
         p_type: form.line_type,
         p_beneficiary: form.beneficiary,
         p_piece: form.piece_ref,
@@ -334,7 +334,7 @@ function LinesSection({
         p_designation: form.designation,
         p_amount_ttc: ttc,
         p_order_ref: form.order_ref,
-        p_due_date: form.due_date || null,
+        p_due_date: (form.due_date || null)!,
         p_pay_status: form.pay_status,
       });
       if (error) throw error;

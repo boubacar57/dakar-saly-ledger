@@ -50,6 +50,7 @@ const groups: Array<{ title: string; items: Item[] }> = [
       { to: "/admin/depenses", label: "Dépenses", icon: ReceiptText, show: manage },
       { to: "/admin/comptes", label: "Caisses et comptes", icon: ArrowLeftRight, show: manage },
       { to: "/admin/tva", label: "TVA", icon: Percent, show: manage },
+      { to: "/admin/journal-quotidien", label: "Journal quotidien", icon: FileText, show: (m) => m.canManage || m.isCashier },
       { to: "/admin/journal", label: "Journal comptable", icon: BookOpen, show: manage },
       { to: "/admin/rapports", label: "Rapports et exports", icon: BarChart3, show: manage },
       { to: "/admin/parametres", label: "Paramètres comptables", icon: Settings, show: (m) => m.isOwner },

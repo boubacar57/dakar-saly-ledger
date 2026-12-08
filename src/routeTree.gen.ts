@@ -20,6 +20,7 @@ import { Route as AuthenticatedAdminDepensesRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminEncaissementsRouteImport } from './routes/_authenticated/admin.encaissements'
 import { Route as AuthenticatedAdminEntreesRouteImport } from './routes/_authenticated/admin.entrees'
 import { Route as AuthenticatedAdminJournalRouteImport } from './routes/_authenticated/admin.journal'
+import { Route as AuthenticatedAdminJournalQuotidienRouteImport } from './routes/_authenticated/admin.journal-quotidien'
 import { Route as AuthenticatedAdminParametresRouteImport } from './routes/_authenticated/admin.parametres'
 import { Route as AuthenticatedAdminPersonnelRouteImport } from './routes/_authenticated/admin.personnel'
 import { Route as AuthenticatedAdminRapportsRouteImport } from './routes/_authenticated/admin.rapports'
@@ -85,6 +86,12 @@ const AuthenticatedAdminJournalRoute =
     path: '/journal',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminJournalQuotidienRoute =
+  AuthenticatedAdminJournalQuotidienRouteImport.update({
+    id: '/journal-quotidien',
+    path: '/journal-quotidien',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminParametresRoute =
   AuthenticatedAdminParametresRouteImport.update({
     id: '/parametres',
@@ -119,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/admin/encaissements': typeof AuthenticatedAdminEncaissementsRoute
   '/admin/entrees': typeof AuthenticatedAdminEntreesRoute
   '/admin/journal': typeof AuthenticatedAdminJournalRoute
+  '/admin/journal-quotidien': typeof AuthenticatedAdminJournalQuotidienRoute
   '/admin/parametres': typeof AuthenticatedAdminParametresRoute
   '/admin/personnel': typeof AuthenticatedAdminPersonnelRoute
   '/admin/rapports': typeof AuthenticatedAdminRapportsRoute
@@ -134,6 +142,7 @@ export interface FileRoutesByTo {
   '/admin/encaissements': typeof AuthenticatedAdminEncaissementsRoute
   '/admin/entrees': typeof AuthenticatedAdminEntreesRoute
   '/admin/journal': typeof AuthenticatedAdminJournalRoute
+  '/admin/journal-quotidien': typeof AuthenticatedAdminJournalQuotidienRoute
   '/admin/parametres': typeof AuthenticatedAdminParametresRoute
   '/admin/personnel': typeof AuthenticatedAdminPersonnelRoute
   '/admin/rapports': typeof AuthenticatedAdminRapportsRoute
@@ -152,6 +161,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/encaissements': typeof AuthenticatedAdminEncaissementsRoute
   '/_authenticated/admin/entrees': typeof AuthenticatedAdminEntreesRoute
   '/_authenticated/admin/journal': typeof AuthenticatedAdminJournalRoute
+  '/_authenticated/admin/journal-quotidien': typeof AuthenticatedAdminJournalQuotidienRoute
   '/_authenticated/admin/parametres': typeof AuthenticatedAdminParametresRoute
   '/_authenticated/admin/personnel': typeof AuthenticatedAdminPersonnelRoute
   '/_authenticated/admin/rapports': typeof AuthenticatedAdminRapportsRoute
@@ -170,6 +180,7 @@ export interface FileRouteTypes {
     | '/admin/encaissements'
     | '/admin/entrees'
     | '/admin/journal'
+    | '/admin/journal-quotidien'
     | '/admin/parametres'
     | '/admin/personnel'
     | '/admin/rapports'
@@ -185,6 +196,7 @@ export interface FileRouteTypes {
     | '/admin/encaissements'
     | '/admin/entrees'
     | '/admin/journal'
+    | '/admin/journal-quotidien'
     | '/admin/parametres'
     | '/admin/personnel'
     | '/admin/rapports'
@@ -202,6 +214,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/encaissements'
     | '/_authenticated/admin/entrees'
     | '/_authenticated/admin/journal'
+    | '/_authenticated/admin/journal-quotidien'
     | '/_authenticated/admin/parametres'
     | '/_authenticated/admin/personnel'
     | '/_authenticated/admin/rapports'
@@ -294,6 +307,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminJournalRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/journal-quotidien': {
+      id: '/_authenticated/admin/journal-quotidien'
+      path: '/journal-quotidien'
+      fullPath: '/admin/journal-quotidien'
+      preLoaderRoute: typeof AuthenticatedAdminJournalQuotidienRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/parametres': {
       id: '/_authenticated/admin/parametres'
       path: '/parametres'
@@ -332,6 +352,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminEncaissementsRoute: typeof AuthenticatedAdminEncaissementsRoute
   AuthenticatedAdminEntreesRoute: typeof AuthenticatedAdminEntreesRoute
   AuthenticatedAdminJournalRoute: typeof AuthenticatedAdminJournalRoute
+  AuthenticatedAdminJournalQuotidienRoute: typeof AuthenticatedAdminJournalQuotidienRoute
   AuthenticatedAdminParametresRoute: typeof AuthenticatedAdminParametresRoute
   AuthenticatedAdminPersonnelRoute: typeof AuthenticatedAdminPersonnelRoute
   AuthenticatedAdminRapportsRoute: typeof AuthenticatedAdminRapportsRoute
@@ -346,6 +367,8 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminEncaissementsRoute: AuthenticatedAdminEncaissementsRoute,
   AuthenticatedAdminEntreesRoute: AuthenticatedAdminEntreesRoute,
   AuthenticatedAdminJournalRoute: AuthenticatedAdminJournalRoute,
+  AuthenticatedAdminJournalQuotidienRoute:
+    AuthenticatedAdminJournalQuotidienRoute,
   AuthenticatedAdminParametresRoute: AuthenticatedAdminParametresRoute,
   AuthenticatedAdminPersonnelRoute: AuthenticatedAdminPersonnelRoute,
   AuthenticatedAdminRapportsRoute: AuthenticatedAdminRapportsRoute,

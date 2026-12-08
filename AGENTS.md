@@ -34,3 +34,7 @@ use the editor.
 - Roles are stored separately from profiles; grant the initial owner explicitly, never to the first public signup.
 - Shared pure accounting helpers keep dashboard, VAT and report totals consistent.
 - Each admin section has a TanStack child route under the authenticated layout.
+
+## Daily journal
+- Journal totals (services, cash, analysis) come only from the `journal_analysis` / `journal_service_analysis` RPCs so screen, print and CSV agree.
+- Journal writes go through security-definer RPCs (`save_journal*`, `submit_journal`, `visa_journal`, `reopen_journal`); tables are read-only to clients. Any edit resets visas; director visa locks.
